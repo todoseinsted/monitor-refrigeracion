@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monitor de Refrigeración</title>
+
+  <style>
+    :root {
+      --fondo: #09070f;
+      --panel: #14101f;
+      --borde: rgba(255,255,255,.10);
+      --texto: #f8f6ff;
+      --secundario: #aaa2ba;
+      --violeta: #7c3aed;
+      --violeta-claro: #a78bfa;
+      --verde: #42d392;
+      --rojo: #ff4d5a;
+      --celeste: #67e8f9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(
+          circle at 50% 0%,
+          rgba(124,58,237,.20),
+          transparent 34rem
+        ),
+        var(--fondo);
+      color: var(--texto);
+      font-family:
+        Inter,
+        Arial,
+        sans-serif;
+    }
+
+    .contenedor {
+      width: min(1050px, calc(100% - 30px));
+      margin: auto;
+      padding: 45px 0;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .marca {
+      color: var(--violeta-claro);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .20em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 6vw, 62px);
+      letter-spacing: -.04em;
+    }
+
+    #estado {
+      color: var(--secundario);
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    .temperaturas {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .tarjeta {
+      min-height: 260px;
+      border-radius: 24px;
+      border: 1px solid var(--borde);
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,255,255,.04),
+          rgba(255,255,255,.015)
+        );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: .25s;
+    }
+
+    .nombre {
+      color: var(--secundario);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .valor {
+      font-size: clamp(65px, 11vw, 115px);
+      line-height: .9;
+      font-weight: 800;
+      letter-spacing: -.07em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .unidad {
+      font-size: .30em;
+      margin-left: 7px;
+      letter-spacing: 0;
+    }
+
+    .normal {
+      color: var(--verde);
+    }
+
+    .alarma {
+      color: var(--rojo);
+    }
+
+    .tarjeta-alarma {
+      border-color: rgba(255,77,90,.60);
+      background:
+        linear-gradient(
+          145deg,
+          rgba(255,77,90,.09),
+          rgba(255,255,255,.015)
+        );
+    }
+
+    .limite {
+      margin-top: 16px;
+      color: var(--secundario);
+      font-size: 12px;
+    }
+
+    .grafico-panel {
+      border: 1px solid var(--borde);
+      background: var(--panel);
+      border-radius: 24px;
+      padding: 22px;
+    }
+
+    .grafico-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .leyenda {
+      display: flex;
+      gap: 18px;
+      color: var(--secundario);
+      font-size: 13px;
+    }
+
+    .punto {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .entrada {
+      background: var(--violeta-claro);
+    }
+
+    .salida {
+      background: var(--celeste);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 330px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--secundario);
+      font-size: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+
+      .temperaturas {
+        grid-template-columns: 1fr;
+      }
+
+      .tarjeta {
+        min-height: 210px;
+      }
+
+      canvas {
+        height: 290px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="contenedor">
+
+    <header>
+
+      <div class="marca">
+        EINSTED
+      </div>
+
+      <h1>
+        Monitor de Refrigeración
+      </h1>
+
+      <div id="estado">
+        Esperando datos...
+      </div>
+
+    </header>
+
+    <section class="temperaturas">
+
+      <div id="tarjetaEntrada"
+           class="tarjeta">
+
+        <div class="nombre">
+          Entrada al radiador
+        </div>
+
+        <div id="temperaturaEntrada"
+             class="valor">
+
+          --<span class="unidad">°C</span>
+
+        </div>
+
+        <div id="textoLimiteEntrada"
+             class="limite">
+        </div>
+
+      </div>
+
+      <div id="tarjetaSalida"
+           class="tarjeta">
+
+        <div class="nombre">
+          Salida del radiador
+        </div>
+
+        <div id="temperaturaSalida"
+             class="valor">
+
+          --<span class="unidad">°C</span>
+
+        </div>
+
+        <div id="textoLimiteSalida"
+             class="limite">
+        </div>
+
+      </div>
+
+    </section>
+
+    <section class="grafico-panel">
+
+      <div class="grafico-cabecera">
+
+        <h2>
+          Últimas 20 mediciones
+        </h2>
+
+        <div class="leyenda">
+
+          <span>
+            <i class="punto entrada"></i>
+            Entrada
+          </span>
+
+          <span>
+            <i class="punto salida"></i>
+            Salida
+          </span>
+
+        </div>
+
+      </div>
+
+      <canvas id="grafico"></canvas>
+
+    </section>
+
+    <footer>
+      Sensores MAX6675 · Muestreo cada 1 segundo
+    </footer>
+
+  </main>
+
+<script>
+
+// ======================================================
+// 1) TEMPERATURAS DE ALARMA
+// CAMBIÁ ESTOS DOS VALORES SI LO NECESITÁS.
+// ======================================================
+
+const LIMITE_ENTRADA = 70;
+const LIMITE_SALIDA  = 70;
+
+// ======================================================
+// 2) DIRECCIÓN DE LOS DATOS
+//
+// REEMPLAZAR:
+// TU_USUARIO_GITHUB
+// monitor-refrigeracion si usás otro nombre.
+//
+// El archivo está en la rama "data".
+// ======================================================
+
+const URL_DATOS =
+  "https://raw.githubusercontent.com/" +
+  "TU_USUARIO_GITHUB/" +
+  "monitor-refrigeracion/" +
+  "data/data.json";
+
+// La web revisa si GitHub tiene datos nuevos.
+const INTERVALO_ACTUALIZACION = 3000;
+
+// ======================================================
+
+const elementoEntrada =
+  document.getElementById(
+    "temperaturaEntrada"
+  );
+
+const elementoSalida =
+  document.getElementById(
+    "temperaturaSalida"
+  );
+
+const tarjetaEntrada =
+  document.getElementById(
+    "tarjetaEntrada"
+  );
+
+const tarjetaSalida =
+  document.getElementById(
+    "tarjetaSalida"
+  );
+
+const estado =
+  document.getElementById("estado");
+
+document.getElementById(
+  "textoLimiteEntrada"
+).textContent =
+  "Alarma > " +
+  LIMITE_ENTRADA +
+  " °C";
+
+document.getElementById(
+  "textoLimiteSalida"
+).textContent =
+  "Alarma > " +
+  LIMITE_SALIDA +
+  " °C";
+
+// ======================================================
+// MOSTRAR TEMPERATURA Y COLOR
+// ======================================================
+
+function mostrarTemperatura(
+  elemento,
+  tarjeta,
+  valor,
+  limite
+) {
+
+  if (!Number.isFinite(valor)) {
+    return;
+  }
+
+  elemento.innerHTML =
+    valor.toFixed(1) +
+    '<span class="unidad">°C</span>';
+
+  if (valor > limite) {
+
+    elemento.className =
+      "valor alarma";
+
+    tarjeta.classList.add(
+      "tarjeta-alarma"
+    );
+
+  } else {
+
+    elemento.className =
+      "valor normal";
+
+    tarjeta.classList.remove(
+      "tarjeta-alarma"
+    );
+  }
+}
+
+// ======================================================
+// GRÁFICO
+// ======================================================
+
+const canvas =
+  document.getElementById("grafico");
+
+const ctx =
+  canvas.getContext("2d");
+
+let muestras = [];
+
+function redimensionarGrafico() {
+
+  const escala =
+    window.devicePixelRatio || 1;
+
+  const ancho =
+    canvas.clientWidth;
+
+  const alto =
+    canvas.clientHeight;
+
+  canvas.width =
+    ancho * escala;
+
+  canvas.height =
+    alto * escala;
+
+  ctx.setTransform(
+    escala, 0, 0, escala, 0, 0
+  );
+
+  dibujarGrafico();
+}
+
+function dibujarGrafico() {
+
+  const ancho =
+    canvas.clientWidth;
+
+  const alto =
+    canvas.clientHeight;
+
+  ctx.clearRect(
+    0, 0, ancho, alto
+  );
+
+  if (muestras.length === 0) {
+
+    ctx.fillStyle = "#aaa2ba";
+
+    ctx.font =
+      "14px Arial";
+
+    ctx.textAlign =
+      "center";
+
+    ctx.fillText(
+      "Sin mediciones",
+      ancho / 2,
+      alto / 2
+    );
+
+    return;
+  }
+
+  const margen = {
+    izquierda: 48,
+    derecha: 16,
+    arriba: 18,
+    abajo: 36
+  };
+
+  const anchoUtil =
+    ancho -
+    margen.izquierda -
+    margen.derecha;
+
+  const altoUtil =
+    alto -
+    margen.arriba -
+    margen.abajo;
+
+  const valores = [];
+
+  muestras.forEach(m => {
+
+    valores.push(
+      Number(m.in)
+    );
+
+    valores.push(
+      Number(m.out)
+    );
+  });
+
+  let minimo =
+    Math.min(...valores);
+
+  let maximo =
+    Math.max(...valores);
+
+  if (minimo === maximo) {
+
+    minimo -= 2;
+    maximo += 2;
+
+  } else {
+
+    const extra =
+      Math.max(
+        2,
+        (maximo - minimo) * 0.15
+      );
+
+    minimo -= extra;
+    maximo += extra;
+  }
+
+  function x(indice) {
+
+    if (muestras.length === 1) {
+      return margen.izquierda +
+             anchoUtil / 2;
+    }
+
+    return margen.izquierda +
+      indice /
+      (muestras.length - 1) *
+      anchoUtil;
+  }
+
+  function y(valor) {
+
+    return margen.arriba +
+      altoUtil -
+      (
+        (valor - minimo) /
+        (maximo - minimo)
+      ) *
+      altoUtil;
+  }
+
+  // Líneas horizontales.
+  ctx.font =
+    "11px Arial";
+
+  ctx.textAlign =
+    "right";
+
+  for (let i = 0; i <= 5; i++) {
+
+    const proporcion =
+      i / 5;
+
+    const yy =
+      margen.arriba +
+      proporcion *
+      altoUtil;
+
+    const temperatura =
+      maximo -
+      proporcion *
+      (maximo - minimo);
+
+    ctx.strokeStyle =
+      "rgba(255,255,255,.08)";
+
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      margen.izquierda,
+      yy
+    );
+
+    ctx.lineTo(
+      ancho -
+      margen.derecha,
+      yy
+    );
+
+    ctx.stroke();
+
+    ctx.fillStyle =
+      "#aaa2ba";
+
+    ctx.fillText(
+      temperatura.toFixed(0) +
+      "°",
+      margen.izquierda - 8,
+      yy + 4
+    );
+  }
+
+  function dibujarLinea(
+    campo,
+    color
+  ) {
+
+    ctx.beginPath();
+
+    muestras.forEach(
+      (muestra, indice) => {
+
+        const valor =
+          Number(
+            muestra[campo]
+          );
+
+        const xx =
+          x(indice);
+
+        const yy =
+          y(valor);
+
+        if (indice === 0) {
+
+          ctx.moveTo(
+            xx, yy
+          );
+
+        } else {
+
+          ctx.lineTo(
+            xx, yy
+          );
+        }
+      }
+    );
+
+    ctx.strokeStyle =
+      color;
+
+    ctx.lineWidth =
+      2.5;
+
+    ctx.lineJoin =
+      "round";
+
+    ctx.lineCap =
+      "round";
+
+    ctx.stroke();
+
+    // Puntos.
+    muestras.forEach(
+      (muestra, indice) => {
+
+        const valor =
+          Number(
+            muestra[campo]
+          );
+
+        ctx.beginPath();
+
+        ctx.arc(
+          x(indice),
+          y(valor),
+          3,
+          0,
+          Math.PI * 2
+        );
+
+        ctx.fillStyle =
+          color;
+
+        ctx.fill();
+      }
+    );
+  }
+
+  dibujarLinea(
+    "in",
+    "#a78bfa"
+  );
+
+  dibujarLinea(
+    "out",
+    "#67e8f9"
+  );
+
+  // Eje temporal.
+  ctx.fillStyle =
+    "#aaa2ba";
+
+  ctx.font =
+    "10px Arial";
+
+  ctx.textAlign =
+    "center";
+
+  muestras.forEach(
+    (muestra, indice) => {
+
+      // No escribimos los 20 textos
+      // para evitar que se superpongan.
+      if (
+        indice % 4 !== 0 &&
+        indice !== muestras.length - 1
+      ) {
+        return;
+      }
+
+      const edad =
+        Number(
+          muestra.age_s
+        );
+
+      const texto =
+        edad === 0
+        ? "ahora"
+        : "-" + edad + "s";
+
+      ctx.fillText(
+        texto,
+        x(indice),
+        alto - 12
+      );
+    }
+  );
+}
+
+// ======================================================
+// CARGAR data.json
+// ======================================================
+
+async function cargarDatos() {
+
+  try {
+
+    // Evita reutilizar una respuesta del navegador.
+    const url =
+      URL_DATOS +
+      "?nocache=" +
+      Date.now();
+
+    const respuesta =
+      await fetch(
+        url,
+        {
+          cache: "no-store"
+        }
+      );
+
+    if (!respuesta.ok) {
+
+      throw new Error(
+        "HTTP " +
+        respuesta.status
+      );
+    }
+
+    const datos =
+      await respuesta.json();
+
+    if (
+      !Array.isArray(
+        datos.samples
+      )
+    ) {
+
+      throw new Error(
+        "data.json invalido"
+      );
+    }
+
+    muestras =
+      datos.samples.slice(-20);
+
+    if (
+      muestras.length > 0
+    ) {
+
+      const ultima =
+        muestras[
+          muestras.length - 1
+        ];
+
+      const entrada =
+        Number(ultima.in);
+
+      const salida =
+        Number(ultima.out);
+
+      mostrarTemperatura(
+        elementoEntrada,
+        tarjetaEntrada,
+        entrada,
+        LIMITE_ENTRADA
+      );
+
+      mostrarTemperatura(
+        elementoSalida,
+        tarjetaSalida,
+        salida,
+        LIMITE_SALIDA
+      );
+
+      estado.textContent =
+        "Datos recibidos · muestra #" +
+        ultima.n;
+    }
+
+    dibujarGrafico();
+
+  } catch (error) {
+
+    estado.textContent =
+      "Sin conexión con los datos";
+
+    console.error(error);
+  }
+}
+
+// ======================================================
+
+window.addEventListener(
+  "resize",
+  redimensionarGrafico
+);
+
+redimensionarGrafico();
+
+cargarDatos();
+
+setInterval(
+  cargarDatos,
+  INTERVALO_ACTUALIZACION
+);
+
+</script>
+
+</body>
+</html>
