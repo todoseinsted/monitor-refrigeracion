@@ -1,463 +1,885 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Monitor de Refrigeración</title>
+<meta charset="UTF-8">
 
-  <style>
-    :root {
-      --fondo: #09070f;
-      --panel: #14101f;
-      --borde: rgba(255,255,255,.10);
-      --texto: #f8f6ff;
-      --secundario: #aaa2ba;
-      --violeta: #a78bfa;
-      --verde: #42d392;
-      --rojo: #ff4d5a;
-      --celeste: #67e8f9;
-    }
+<meta
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+>
 
-    * {
-      box-sizing: border-box;
-    }
+<title>Monitor de Refrigeración</title>
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(
-          circle at 50% 0%,
-          rgba(124,58,237,.20),
-          transparent 34rem
-        ),
-        var(--fondo);
+<style>
 
-      color: var(--texto);
-      font-family: Arial, sans-serif;
-    }
+:root {
+  --fondo: #09070f;
+  --panel: #14101f;
+  --borde: rgba(255,255,255,.10);
+  --texto: #f8f6ff;
+  --secundario: #aaa2ba;
+  --violeta: #a78bfa;
+  --verde: #42d392;
+  --rojo: #ff4d5a;
+  --celeste: #67e8f9;
+}
 
-    .contenedor {
-      width: min(1050px, calc(100% - 30px));
-      margin: auto;
-      padding: 45px 0;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    header {
-      text-align: center;
-      margin-bottom: 32px;
-    }
+body {
 
-    .marca {
-      color: var(--violeta);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: .20em;
-      margin-bottom: 8px;
-    }
+  margin: 0;
 
-    h1 {
-      margin: 0;
-      font-size: clamp(34px, 6vw, 62px);
-    }
+  min-height: 100vh;
 
-    #estado {
-      color: var(--secundario);
-      margin-top: 10px;
-      font-size: 14px;
-    }
+  background:
 
-    .temperaturas {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
+    radial-gradient(
+      circle at 50% 0%,
+      rgba(124,58,237,.20),
+      transparent 34rem
+    ),
 
-    .tarjeta {
-      min-height: 260px;
-      border-radius: 24px;
-      border: 1px solid var(--borde);
+    var(--fondo);
 
-      background:
-        linear-gradient(
-          145deg,
-          rgba(255,255,255,.04),
-          rgba(255,255,255,.015)
-        );
+  color: var(--texto);
 
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
+  font-family:
+    Arial,
+    sans-serif;
+}
 
-      text-align: center;
-    }
+.contenedor {
 
-    .nombre {
-      color: var(--secundario);
-      text-transform: uppercase;
-      font-weight: bold;
-      font-size: 14px;
-      margin-bottom: 12px;
-    }
+  width:
+    min(
+      1050px,
+      calc(100% - 30px)
+    );
 
-    .valor {
-      font-size: clamp(65px, 11vw, 115px);
-      font-weight: 800;
-      line-height: 1;
-    }
+  margin: auto;
 
-    .unidad {
-      font-size: .30em;
-      margin-left: 7px;
-    }
+  padding: 45px 0;
+}
 
-    .normal {
-      color: var(--verde);
-    }
+header {
 
-    .alarma {
-      color: var(--rojo);
-    }
+  text-align: center;
 
-    .tarjeta-alarma {
-      border-color: rgba(255,77,90,.60);
+  margin-bottom: 32px;
+}
 
-      background:
-        linear-gradient(
-          145deg,
-          rgba(255,77,90,.09),
-          rgba(255,255,255,.015)
-        );
-    }
+.marca {
 
-    .limite {
-      margin-top: 16px;
-      color: var(--secundario);
-      font-size: 12px;
-    }
+  color: var(--violeta);
 
-    .grafico-panel {
-      border: 1px solid var(--borde);
-      background: var(--panel);
-      border-radius: 24px;
-      padding: 22px;
-    }
+  font-size: 13px;
 
-    .grafico-cabecera {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+  font-weight: 800;
 
-    h2 {
-      margin: 0;
-      font-size: 17px;
-    }
+  letter-spacing: .20em;
 
-    .leyenda {
-      display: flex;
-      gap: 18px;
-      color: var(--secundario);
-      font-size: 13px;
-    }
+  margin-bottom: 8px;
+}
 
-    .punto {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 6px;
-    }
+h1 {
 
-    .entrada {
-      background: var(--violeta);
-    }
+  margin: 0;
 
-    .salida {
-      background: var(--celeste);
-    }
+  font-size:
+    clamp(
+      34px,
+      6vw,
+      62px
+    );
+}
 
-    canvas {
-      display: block;
-      width: 100%;
-      height: 330px;
-    }
+#estado {
 
-    footer {
-      text-align: center;
-      color: var(--secundario);
-      font-size: 12px;
-      margin-top: 16px;
-    }
+  color: var(--secundario);
 
-    @media (max-width: 700px) {
-      .temperaturas {
-        grid-template-columns: 1fr;
-      }
+  margin-top: 10px;
 
-      .tarjeta {
-        min-height: 210px;
-      }
-    }
-  </style>
+  font-size: 14px;
+}
+
+.temperaturas {
+
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap: 18px;
+
+  margin-bottom: 20px;
+}
+
+.tarjeta {
+
+  min-height: 260px;
+
+  border-radius: 24px;
+
+  border:
+    1px solid
+    var(--borde);
+
+  background:
+
+    linear-gradient(
+      145deg,
+      rgba(255,255,255,.04),
+      rgba(255,255,255,.015)
+    );
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+
+  text-align: center;
+}
+
+.nombre {
+
+  color: var(--secundario);
+
+  text-transform:
+    uppercase;
+
+  font-weight: bold;
+
+  font-size: 14px;
+
+  margin-bottom: 12px;
+}
+
+.valor {
+
+  font-size:
+    clamp(
+      65px,
+      11vw,
+      115px
+    );
+
+  font-weight: 800;
+
+  line-height: 1;
+}
+
+.unidad {
+
+  font-size: .30em;
+
+  margin-left: 7px;
+}
+
+.normal {
+  color: var(--verde);
+}
+
+.alarma {
+  color: var(--rojo);
+}
+
+.tarjeta-alarma {
+
+  border-color:
+    rgba(255,77,90,.60);
+
+  background:
+
+    linear-gradient(
+      145deg,
+      rgba(255,77,90,.09),
+      rgba(255,255,255,.015)
+    );
+}
+
+.limite {
+
+  margin-top: 16px;
+
+  color: var(--secundario);
+
+  font-size: 12px;
+}
+
+.grafico-panel {
+
+  border:
+    1px solid
+    var(--borde);
+
+  background:
+    var(--panel);
+
+  border-radius:
+    24px;
+
+  padding: 22px;
+}
+
+.grafico-cabecera {
+
+  display: flex;
+
+  justify-content:
+    space-between;
+
+  align-items:
+    center;
+
+  margin-bottom:
+    14px;
+}
+
+h2 {
+
+  margin: 0;
+
+  font-size: 17px;
+}
+
+.leyenda {
+
+  display: flex;
+
+  gap: 18px;
+
+  color:
+    var(--secundario);
+
+  font-size:
+    13px;
+}
+
+.punto {
+
+  width: 9px;
+
+  height: 9px;
+
+  border-radius:
+    50%;
+
+  display:
+    inline-block;
+
+  margin-right:
+    6px;
+}
+
+.entrada {
+  background:
+    var(--violeta);
+}
+
+.salida {
+  background:
+    var(--celeste);
+}
+
+canvas {
+
+  width: 100%;
+
+  height: 330px;
+
+  display: block;
+}
+
+.token-panel {
+
+  position: fixed;
+
+  inset: 0;
+
+  z-index: 100;
+
+  background:
+    rgba(5,3,10,.96);
+
+  display: flex;
+
+  align-items:
+    center;
+
+  justify-content:
+    center;
+
+  padding: 20px;
+}
+
+.token-caja {
+
+  width:
+    min(500px,100%);
+
+  background:
+    var(--panel);
+
+  border:
+    1px solid
+    var(--borde);
+
+  border-radius:
+    24px;
+
+  padding: 30px;
+
+  text-align:
+    center;
+}
+
+.token-caja h2 {
+
+  margin-bottom:
+    12px;
+
+  font-size:
+    25px;
+}
+
+.token-caja p {
+
+  color:
+    var(--secundario);
+
+  line-height:
+    1.5;
+}
+
+input {
+
+  width: 100%;
+
+  padding: 14px;
+
+  margin:
+    15px 0;
+
+  border-radius:
+    10px;
+
+  border:
+    1px solid
+    var(--borde);
+
+  background:
+    #09070f;
+
+  color:
+    white;
+
+  font-size:
+    14px;
+}
+
+button {
+
+  width: 100%;
+
+  padding: 14px;
+
+  border: 0;
+
+  border-radius:
+    10px;
+
+  background:
+    #7c3aed;
+
+  color:
+    white;
+
+  font-weight:
+    bold;
+
+  cursor:
+    pointer;
+}
+
+footer {
+
+  text-align:
+    center;
+
+  color:
+    var(--secundario);
+
+  font-size:
+    12px;
+
+  margin-top:
+    16px;
+}
+
+@media
+(max-width:700px) {
+
+  .temperaturas {
+
+    grid-template-columns:
+      1fr;
+  }
+}
+
+</style>
+
 </head>
+
 
 <body>
 
-<main class="contenedor">
 
-  <header>
+<div
+  id="tokenPanel"
+  class="token-panel"
+>
 
-    <div class="marca">
-      EINSTED
-    </div>
+  <div
+    class="token-caja"
+  >
 
-    <h1>
-      Monitor de Refrigeración
-    </h1>
+    <h2>
+      Conectar monitor
+    </h2>
 
-    <div id="estado">
-      Esperando datos...
-    </div>
+    <p>
+      Ingresá el token de GitHub de solo lectura.
+      El token no se guarda en el repositorio.
+    </p>
 
-  </header>
+    <input
+      id="tokenInput"
+      type="password"
+      placeholder="github_pat_..."
+    >
 
+    <button
+      onclick="guardarToken()"
+    >
+      Conectar
+    </button>
 
-  <section class="temperaturas">
+  </div>
 
-    <div id="tarjetaEntrada" class="tarjeta">
-
-      <div class="nombre">
-        Entrada al radiador
-      </div>
-
-      <div id="temperaturaEntrada" class="valor">
-        --
-        <span class="unidad">°C</span>
-      </div>
-
-      <div class="limite">
-        Alarma > 70 °C
-      </div>
-
-    </div>
+</div>
 
 
-    <div id="tarjetaSalida" class="tarjeta">
 
-      <div class="nombre">
-        Salida del radiador
-      </div>
+<main
+  class="contenedor"
+>
 
-      <div id="temperaturaSalida" class="valor">
-        --
-        <span class="unidad">°C</span>
-      </div>
+<header>
 
-      <div class="limite">
-        Alarma > 70 °C
-      </div>
+  <div class="marca">
+    EINSTED
+  </div>
 
-    </div>
+  <h1>
+    Monitor de Refrigeración
+  </h1>
 
-  </section>
+  <div id="estado">
+    Esperando datos...
+  </div>
 
-
-  <section class="grafico-panel">
-
-    <div class="grafico-cabecera">
-
-      <h2>
-        Últimas 20 mediciones
-      </h2>
-
-      <div class="leyenda">
-
-        <span>
-          <i class="punto entrada"></i>
-          Entrada
-        </span>
-
-        <span>
-          <i class="punto salida"></i>
-          Salida
-        </span>
-
-      </div>
-
-    </div>
-
-    <canvas id="grafico"></canvas>
-
-  </section>
+</header>
 
 
-  <footer>
-    Sensores MAX6675 · Muestreo cada 1 segundo
-  </footer>
+
+<section
+  class="temperaturas"
+>
+
+
+<div
+  id="tarjetaEntrada"
+  class="tarjeta"
+>
+
+  <div class="nombre">
+    Entrada al radiador
+  </div>
+
+  <div
+    id="temperaturaEntrada"
+    class="valor"
+  >
+
+    --
+
+    <span class="unidad">
+      °C
+    </span>
+
+  </div>
+
+  <div class="limite">
+    Alarma &gt; 70 °C
+  </div>
+
+</div>
+
+
+
+<div
+  id="tarjetaSalida"
+  class="tarjeta"
+>
+
+  <div class="nombre">
+    Salida del radiador
+  </div>
+
+  <div
+    id="temperaturaSalida"
+    class="valor"
+  >
+
+    --
+
+    <span class="unidad">
+      °C
+    </span>
+
+  </div>
+
+  <div class="limite">
+    Alarma &gt; 70 °C
+  </div>
+
+</div>
+
+
+</section>
+
+
+
+<section
+  class="grafico-panel"
+>
+
+<div
+  class="grafico-cabecera"
+>
+
+<h2>
+  Últimas 20 mediciones
+</h2>
+
+
+<div class="leyenda">
+
+<span>
+
+<i
+  class="punto entrada"
+></i>
+
+Entrada
+
+</span>
+
+
+<span>
+
+<i
+  class="punto salida"
+></i>
+
+Salida
+
+</span>
+
+</div>
+
+</div>
+
+
+<canvas
+  id="grafico"
+></canvas>
+
+
+</section>
+
+
+<footer>
+
+MAX6675 · actualización visual cada 1 segundo
+
+</footer>
+
 
 </main>
 
 
+
 <script>
 
-/* ==============================
-   CONFIGURACIÓN
-============================== */
 
 const LIMITE_ENTRADA = 70;
+
 const LIMITE_SALIDA = 70;
 
 
-/*
-  Lee data.json desde:
+const API_URL =
 
-  usuario:
-  todoseinsted
+  "https://api.github.com/repos/" +
 
-  repositorio:
-  monitor-refrigeracion
-
-  rama:
-  data
-*/
-
-const URL_DATOS =
-  "https://raw.githubusercontent.com/" +
   "todoseinsted/" +
+
   "monitor-refrigeracion/" +
-  "data/data.json";
+
+  "contents/data.json" +
+
+  "?ref=data";
 
 
-/*
-  Consultamos GitHub cada 3 segundos
-  para detectar si llegó un bloque nuevo.
-*/
-
-const INTERVALO_CONSULTA = 3000;
+const POLL_MS = 3000;
 
 
-
-/* ==============================
-   ELEMENTOS HTML
-============================== */
 
 const entradaTexto =
+
   document.getElementById(
     "temperaturaEntrada"
   );
 
+
 const salidaTexto =
+
   document.getElementById(
     "temperaturaSalida"
   );
 
+
 const tarjetaEntrada =
+
   document.getElementById(
     "tarjetaEntrada"
   );
 
+
 const tarjetaSalida =
+
   document.getElementById(
     "tarjetaSalida"
   );
 
+
 const estado =
+
   document.getElementById(
     "estado"
   );
 
 
+const canvas =
 
-/* ==============================
-   TEMPERATURAS
-============================== */
+  document.getElementById(
+    "grafico"
+  );
 
-function mostrarTemperatura(
-  elemento,
-  tarjeta,
-  temperatura,
-  limite
-) {
 
-  if (!Number.isFinite(temperatura)) {
+const ctx =
+
+  canvas.getContext(
+    "2d"
+  );
+
+
+
+let token =
+
+  sessionStorage.getItem(
+    "github_read_token"
+  );
+
+
+let cola = [];
+
+let historial = [];
+
+let ultimoN = null;
+
+let ultimoSHA = null;
+
+
+
+function guardarToken() {
+
+  const valor =
+
+    document
+      .getElementById(
+        "tokenInput"
+      )
+      .value
+      .trim();
+
+
+  if (!valor) {
     return;
   }
 
+
+  token = valor;
+
+
+  sessionStorage.setItem(
+
+    "github_read_token",
+
+    token
+  );
+
+
+  document
+    .getElementById(
+      "tokenPanel"
+    )
+    .style
+    .display =
+      "none";
+
+
+  cargarDatos();
+}
+
+
+
+if (token) {
+
+  document
+    .getElementById(
+      "tokenPanel"
+    )
+    .style
+    .display =
+      "none";
+}
+
+
+
+function mostrarTemperatura(
+
+  elemento,
+
+  tarjeta,
+
+  valor,
+
+  limite
+
+) {
+
+  if (
+    !Number.isFinite(valor)
+  ) {
+    return;
+  }
+
+
   elemento.innerHTML =
-    temperatura.toFixed(1) +
-    '<span class="unidad">°C</span>';
+
+    valor.toFixed(1) +
+
+    '<span class="unidad">' +
+
+    '°C' +
+
+    '</span>';
 
 
-  if (temperatura >= limite) {
+  if (
+    valor >= limite
+  ) {
 
     elemento.className =
       "valor alarma";
 
-    tarjeta.classList.add(
-      "tarjeta-alarma"
-    );
+
+    tarjeta
+      .classList
+      .add(
+        "tarjeta-alarma"
+      );
 
   } else {
 
     elemento.className =
       "valor normal";
 
-    tarjeta.classList.remove(
-      "tarjeta-alarma"
-    );
+
+    tarjeta
+      .classList
+      .remove(
+        "tarjeta-alarma"
+      );
   }
 }
 
 
 
-/* ==============================
-   GRÁFICO
-============================== */
-
-const canvas =
-  document.getElementById(
-    "grafico"
-  );
-
-const ctx =
-  canvas.getContext(
-    "2d"
-  );
-
-
-let muestrasMostradas = [];
-
-
 function ajustarCanvas() {
 
   const escala =
-    window.devicePixelRatio || 1;
+
+    window.devicePixelRatio
+    || 1;
+
 
   const ancho =
+
     canvas.clientWidth;
 
+
   const alto =
+
     canvas.clientHeight;
 
+
   canvas.width =
-    ancho * escala;
+
+    ancho *
+    escala;
+
 
   canvas.height =
-    alto * escala;
+
+    alto *
+    escala;
+
 
   ctx.setTransform(
+
     escala,
+
     0,
+
     0,
+
     escala,
+
     0,
+
     0
   );
+
 
   dibujarGrafico();
 }
@@ -467,244 +889,283 @@ function ajustarCanvas() {
 function dibujarGrafico() {
 
   const ancho =
+
     canvas.clientWidth;
 
+
   const alto =
+
     canvas.clientHeight;
 
 
   ctx.clearRect(
+
     0,
+
     0,
+
     ancho,
+
     alto
   );
 
 
-  if (muestrasMostradas.length === 0) {
-
-    ctx.fillStyle =
-      "#aaa2ba";
-
-    ctx.font =
-      "14px Arial";
-
-    ctx.textAlign =
-      "center";
-
-    ctx.fillText(
-      "Esperando mediciones...",
-      ancho / 2,
-      alto / 2
-    );
-
+  if (
+    historial.length === 0
+  ) {
     return;
   }
 
 
   const margen = {
+
     izquierda: 50,
+
     derecha: 20,
+
     arriba: 20,
+
     abajo: 35
   };
 
 
   const anchoUtil =
+
     ancho -
+
     margen.izquierda -
+
     margen.derecha;
 
 
   const altoUtil =
+
     alto -
+
     margen.arriba -
+
     margen.abajo;
 
 
   const valores = [];
 
 
-  muestrasMostradas.forEach(
-    muestra => {
+  historial.forEach(
+    m => {
 
-      const entrada =
-        Number(muestra.in);
+      valores.push(
+        Number(m.in)
+      );
 
-      const salida =
-        Number(muestra.out);
-
-
-      if (Number.isFinite(entrada)) {
-        valores.push(entrada);
-      }
-
-      if (Number.isFinite(salida)) {
-        valores.push(salida);
-      }
+      valores.push(
+        Number(m.out)
+      );
     }
   );
 
 
-  if (valores.length === 0) {
-    return;
-  }
-
-
   let minimo =
-    Math.min(...valores);
+
+    Math.min(
+      ...valores
+    );
+
 
   let maximo =
-    Math.max(...valores);
+
+    Math.max(
+      ...valores
+    );
 
 
   if (minimo === maximo) {
 
     minimo -= 2;
+
     maximo += 2;
-
-  } else {
-
-    const margenTemperatura =
-      Math.max(
-        2,
-        (maximo - minimo) * 0.15
-      );
-
-    minimo -= margenTemperatura;
-    maximo += margenTemperatura;
   }
 
 
-  function obtenerX(indice) {
+  const extra =
 
-    if (muestrasMostradas.length === 1) {
+    Math.max(
+
+      1,
+
+      (maximo - minimo) *
+      0.15
+    );
+
+
+  minimo -= extra;
+
+  maximo += extra;
+
+
+
+  function X(i) {
+
+    if (
+      historial.length === 1
+    ) {
 
       return (
+
         margen.izquierda +
+
         anchoUtil / 2
       );
     }
 
+
     return (
+
       margen.izquierda +
-      indice /
-      (muestrasMostradas.length - 1) *
+
+      i /
+
+      (
+        historial.length -
+        1
+      ) *
+
       anchoUtil
     );
   }
 
 
-  function obtenerY(valor) {
+
+  function Y(v) {
 
     return (
+
       margen.arriba +
+
       altoUtil -
+
       (
-        (valor - minimo) /
+        (v - minimo) /
         (maximo - minimo)
       ) *
+
       altoUtil
     );
   }
 
 
-  /* GRID HORIZONTAL */
 
-  for (let i = 0; i <= 5; i++) {
+  for (
+    let i = 0;
+    i <= 5;
+    i++
+  ) {
 
-    const proporcion =
-      i / 5;
+    const p = i / 5;
+
 
     const y =
+
       margen.arriba +
-      proporcion *
+
+      p *
       altoUtil;
 
-    const temperatura =
+
+    const t =
+
       maximo -
-      proporcion *
+
+      p *
       (maximo - minimo);
 
 
     ctx.strokeStyle =
+
       "rgba(255,255,255,.08)";
 
-    ctx.lineWidth = 1;
 
     ctx.beginPath();
 
+
     ctx.moveTo(
+
       margen.izquierda,
+
       y
     );
 
+
     ctx.lineTo(
+
       ancho -
       margen.derecha,
+
       y
     );
+
 
     ctx.stroke();
 
 
     ctx.fillStyle =
+
       "#aaa2ba";
 
+
     ctx.font =
+
       "11px Arial";
 
+
     ctx.textAlign =
+
       "right";
 
+
     ctx.fillText(
-      temperatura.toFixed(0) +
+
+      t.toFixed(0) +
       "°",
-      margen.izquierda - 8,
+
+      margen.izquierda -
+      8,
+
       y + 4
     );
   }
 
 
 
-  function dibujarLinea(
+  function linea(
     campo,
     color
   ) {
 
     ctx.beginPath();
 
-    let primero = true;
 
+    historial.forEach(
+      (m,i) => {
 
-    muestrasMostradas.forEach(
-      (muestra, indice) => {
-
-        const valor =
+        const v =
           Number(
-            muestra[campo]
+            m[campo]
           );
-
-        if (!Number.isFinite(valor)) {
-          return;
-        }
 
 
         const x =
-          obtenerX(indice);
+          X(i);
 
         const y =
-          obtenerY(valor);
+          Y(v);
 
 
-        if (primero) {
+        if (i === 0) {
 
           ctx.moveTo(
             x,
             y
           );
-
-          primero = false;
 
         } else {
 
@@ -720,43 +1181,43 @@ function dibujarGrafico() {
     ctx.strokeStyle =
       color;
 
+
     ctx.lineWidth =
       2.5;
 
-    ctx.lineJoin =
-      "round";
-
-    ctx.lineCap =
-      "round";
 
     ctx.stroke();
 
 
-    muestrasMostradas.forEach(
-      (muestra, indice) => {
+    historial.forEach(
+      (m,i) => {
 
-        const valor =
+        const v =
           Number(
-            muestra[campo]
+            m[campo]
           );
-
-        if (!Number.isFinite(valor)) {
-          return;
-        }
 
 
         ctx.beginPath();
 
+
         ctx.arc(
-          obtenerX(indice),
-          obtenerY(valor),
+
+          X(i),
+
+          Y(v),
+
           3,
+
           0,
+
           Math.PI * 2
         );
 
+
         ctx.fillStyle =
           color;
+
 
         ctx.fill();
       }
@@ -764,58 +1225,69 @@ function dibujarGrafico() {
   }
 
 
-  dibujarLinea(
+  linea(
     "in",
     "#a78bfa"
   );
 
-  dibujarLinea(
+
+  linea(
     "out",
     "#67e8f9"
   );
 
 
-  /* TEXTO EJE X */
 
   ctx.fillStyle =
     "#aaa2ba";
 
+
   ctx.font =
     "10px Arial";
+
 
   ctx.textAlign =
     "center";
 
 
-  muestrasMostradas.forEach(
-    (muestra, indice) => {
+  historial.forEach(
+    (m,i) => {
+
 
       if (
-        indice % 4 !== 0 &&
-        indice !==
-        muestrasMostradas.length - 1
+
+        i % 4 !== 0 &&
+
+        i !==
+        historial.length -
+        1
+
       ) {
         return;
       }
 
 
-      const segundos =
-        muestrasMostradas.length -
+      const atras =
+
+        historial.length -
+
         1 -
-        indice;
 
-
-      const texto =
-        segundos === 0
-        ? "ahora"
-        : "-" +
-          segundos +
-          "s";
+        i;
 
 
       ctx.fillText(
-        texto,
-        obtenerX(indice),
+
+        atras === 0
+
+        ? "ahora"
+
+        : "-" +
+          atras +
+          "s",
+
+        X(i),
+
         alto - 10
       );
     }
@@ -824,66 +1296,68 @@ function dibujarGrafico() {
 
 
 
-/* ==============================
-   REPRODUCCIÓN CADA 1 SEGUNDO
-============================== */
-
-let bloqueActual = [];
-
-let indiceActual = 0;
-
-let ultimaMuestraRecibida = null;
-
-let reloj = null;
-
-
-
-function mostrarMuestra(
+function agregarMuestra(
   muestra
 ) {
 
-  if (!muestra) {
-    return;
+  historial.push(
+    muestra
+  );
+
+
+  if (
+    historial.length > 20
+  ) {
+
+    historial.shift();
   }
 
 
   const entrada =
+
     Number(
       muestra.in
     );
 
+
   const salida =
+
     Number(
       muestra.out
     );
 
 
   mostrarTemperatura(
+
     entradaTexto,
+
     tarjetaEntrada,
+
     entrada,
+
     LIMITE_ENTRADA
   );
 
 
   mostrarTemperatura(
+
     salidaTexto,
+
     tarjetaSalida,
+
     salida,
+
     LIMITE_SALIDA
   );
 
 
-  muestrasMostradas =
-    bloqueActual.slice(
-      0,
-      indiceActual + 1
-    );
-
-
   estado.textContent =
+
     "Muestra #" +
-    muestra.n;
+
+    muestra.n +
+
+    " · actualizado";
 
 
   dibujarGrafico();
@@ -891,175 +1365,269 @@ function mostrarMuestra(
 
 
 
-function reproducirBloque(
-  bloque
-) {
+function reproducir() {
 
   if (
-    !Array.isArray(bloque) ||
-    bloque.length === 0
+    cola.length === 0
   ) {
+
+    estado.textContent =
+
+      "Esperando próximo bloque...";
+
     return;
   }
 
 
-  bloqueActual =
-    bloque.slice(-20);
+  const muestra =
+
+    cola.shift();
 
 
-  indiceActual = 0;
-
-
-  if (reloj !== null) {
-
-    clearInterval(
-      reloj
-    );
-  }
-
-
-  mostrarMuestra(
-    bloqueActual[0]
+  agregarMuestra(
+    muestra
   );
-
-
-  reloj =
-    setInterval(
-      () => {
-
-        indiceActual++;
-
-
-        if (
-          indiceActual <
-          bloqueActual.length
-        ) {
-
-          mostrarMuestra(
-            bloqueActual[
-              indiceActual
-            ]
-          );
-
-        } else {
-
-          clearInterval(
-            reloj
-          );
-
-          reloj = null;
-
-          estado.textContent =
-            "Esperando nuevo bloque...";
-        }
-
-      },
-      1000
-    );
 }
 
 
 
-/* ==============================
-   LEER GITHUB
-============================== */
-
 async function cargarDatos() {
+
+  if (!token) {
+    return;
+  }
+
 
   try {
 
-    const url =
-      URL_DATOS +
-      "?t=" +
-      Date.now();
-
 
     const respuesta =
+
       await fetch(
-        url,
+
+        API_URL,
+
         {
-          cache: "no-store"
+
+          cache:
+            "no-store",
+
+          headers: {
+
+            "Authorization":
+              "Bearer " +
+              token,
+
+            "Accept":
+              "application/vnd.github+json",
+
+            "X-GitHub-Api-Version":
+              "2022-11-28"
+          }
         }
       );
+
+
+    if (
+      respuesta.status === 401 ||
+      respuesta.status === 403
+    ) {
+
+      sessionStorage.removeItem(
+        "github_read_token"
+      );
+
+
+      token = null;
+
+
+      document
+        .getElementById(
+          "tokenPanel"
+        )
+        .style
+        .display =
+          "flex";
+
+
+      estado.textContent =
+
+        "Token inválido";
+
+
+      return;
+    }
 
 
     if (!respuesta.ok) {
 
       throw new Error(
+
         "HTTP " +
+
         respuesta.status
       );
     }
 
 
-    const datos =
+    const archivo =
+
       await respuesta.json();
+
+
+
+    if (
+      archivo.sha ===
+      ultimoSHA
+    ) {
+
+      return;
+    }
+
+
+    ultimoSHA =
+      archivo.sha;
+
+
+
+    const base64 =
+
+      archivo.content
+        .replace(
+          /\n/g,
+          ""
+        );
+
+
+    const binario =
+
+      atob(
+        base64
+      );
+
+
+    const bytes =
+
+      Uint8Array.from(
+
+        binario,
+
+        c =>
+          c.charCodeAt(0)
+      );
+
+
+    const texto =
+
+      new TextDecoder()
+        .decode(
+          bytes
+        );
+
+
+    const datos =
+
+      JSON.parse(
+        texto
+      );
 
 
     if (
       !Array.isArray(
         datos.samples
-      ) ||
-      datos.samples.length === 0
+      )
     ) {
 
       throw new Error(
-        "data.json inválido"
+        "Formato inválido"
       );
     }
 
 
-    const bloque =
-      datos.samples.slice(-20);
+
+    const nuevas =
+
+      ultimoN === null
+
+      ? datos.samples
+
+      : datos.samples.filter(
+
+          muestra =>
+
+            Number(
+              muestra.n
+            ) >
+
+            ultimoN
+        );
 
 
-    const ultima =
-      bloque[
-        bloque.length - 1
-      ];
-
-
-    const numero =
-      Number(
-        ultima.n
-      );
-
-
-    /*
-      Sólo iniciamos nuevamente
-      si realmente llegó un bloque nuevo.
-    */
 
     if (
-      Number.isFinite(numero) &&
-      numero !== ultimaMuestraRecibida
+      nuevas.length > 0
     ) {
 
-      ultimaMuestraRecibida =
-        numero;
 
-      reproducirBloque(
-        bloque
+      nuevas.forEach(
+        muestra => {
+
+          cola.push(
+            muestra
+          );
+        }
       );
+
+
+      ultimoN =
+
+        Math.max(
+
+          ...nuevas.map(
+            muestra =>
+              Number(
+                muestra.n
+              )
+          )
+        );
+
+
+      estado.textContent =
+
+        nuevas.length +
+
+        " mediciones nuevas recibidas";
     }
 
 
   } catch (error) {
 
-    estado.textContent =
-      "Error leyendo GitHub";
-
     console.error(
       error
     );
+
+
+    estado.textContent =
+
+      "Error leyendo GitHub";
   }
 }
 
 
 
-/* ==============================
-   INICIO
-============================== */
+setInterval(
+  reproducir,
+  1000
+);
+
+
+
+setInterval(
+  cargarDatos,
+  POLL_MS
+);
+
+
 
 window.addEventListener(
   "resize",
@@ -1070,15 +1638,14 @@ window.addEventListener(
 ajustarCanvas();
 
 
-cargarDatos();
+if (token) {
 
+  cargarDatos();
+}
 
-setInterval(
-  cargarDatos,
-  INTERVALO_CONSULTA
-);
 
 </script>
 
 </body>
+
 </html>
